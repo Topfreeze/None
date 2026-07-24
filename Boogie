@@ -1,0 +1,121 @@
+-- Sleek Minimal Loading Screen
+-- Runs on your own client only. Run via your executor's script execution.
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- ===== CONFIG =====
+local STATUSES = {
+    "Initializing...",
+    "Loading assets...",
+    "Preparing environment...",
+    "Almost there...",
+}
+local TOTAL_DURATION = 4 -- seconds
+local ACCENT_COLOR = Color3.fromRGB(90, 140, 255)
+-- ===================
+
+local existing = PlayerGui:FindFirstChild("SleekLoadingScreen")
+if existing then existing:Destroy() end
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SleekLoadingScreen"
+screenGui.ResetOnSpawn = false
+screenGui.IgnoreGuiInset = true
+screenGui.DisplayOrder = 999
+screenGui.Parent = PlayerGui
+
+local background = Instance.new("Frame")
+background.Size = UDim2.new(1, 0, 1, 0)
+background.BackgroundColor3 = Color3.fromRGB(15, 15, 18)
+background.BorderSizePixel = 0
+background.Parent = screenGui
+
+-- Center container
+local container = Instance.new("Frame")
+container.Size = UDim2.new(0, 360, 0, 100)
+container.Position = UDim2.new(0.5, -180, 0.5, -50)
+container.BackgroundTransparency = 1
+container.Parent = background
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 30)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "LOADING"
+title.TextColor3 = Color3.fromRGB(235, 235, 235)
+title.Font = Enum.Font.GothamMedium
+title.TextSize = 22
+title.TextXAlignment = Enum.TextXAlignment.Center
+title.Parent = container
+
+local barBack = Instance.new("Frame")
+barBack.Size = UDim2.new(1, 0, 0, 4)
+barBack.Position = UDim2.new(0, 0, 0, 50)
+barBack.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+barBack.BorderSizePixel = 0
+barBack.Parent = container
+
+local barBackCorner = Instance.new("UICorner")
+barBackCorner.CornerRadius = UDim.new(1, 0)
+barBackCorner.Parent = barBack
+
+local barFill = Instance.new("Frame")
+barFill.Size = UDim2.new(0, 0, 1, 0)
+barFill.BackgroundColor3 = ACCENT_COLOR
+barFill.BorderSizePixel = 0
+barFill.Parent = barBack
+
+local barFillCorner = Instance.new("UICorner")
+barFillCorner.CornerRadius = UDim.new(1, 0)
+barFillCorner.Parent = barFill
+
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Size = UDim2.new(1, 0, 0, 20)
+statusLabel.Position = UDim2.new(0, 0, 0, 65)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = STATUSES[1]
+statusLabel.TextColor3 = Color3.fromRGB(140, 140, 145)
+statusLabel.Font = Enum.Font.Gotham
+statusLabel.TextSize = 13
+statusLabel.TextXAlignment = Enum.TextXAlignment.Center
+statusLabel.Parent = container
+
+-- Animate
+task.spawn(function()
+    local steps = #STATUSES
+    local stepDuration = TOTAL_DURATION / steps
+
+    for i = 1, steps do
+        statusLabel.Text = STATUSES[i]
+        local targetPercent = i / steps
+
+        local tween = TweenService:Create(
+            barFill,
+            TweenInfo.new(stepDuration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+            { Size = UDim2.new(targetPercent, 0, 1, 0) }
+        )
+        tween:Play()
+        task.wait(stepDuration)
+    end
+
+    statusLabel.Text = "Done"
+    task.wait(0.4)
+
+    local fadeOut = TweenService:Create(background, TweenInfo.new(0.5), { BackgroundTransparency = 1 })
+    local titleFade = TweenService:Create(title, TweenInfo.new(0.5), { TextTransparency = 1 })
+    local statusFade = TweenService:Create(statusLabel, TweenInfo.new(0.5), { TextTransparency = 1 })
+    local barFade = TweenService:Create(barFill, TweenInfo.new(0.5), { BackgroundTransparency = 1 })
+    local barBackFade = TweenService:Create(barBack, TweenInfo.new(0.5), { BackgroundTransparency = 1 })
+
+    fadeOut:Play()
+    titleFade:Play()
+    statusFade:Play()
+    barFade:Play()
+    barBackFade:Play()
+
+    task.wait(0.5)
+    screenGui:Destroy()
+end)
